@@ -78,7 +78,7 @@ my $commandLineScriptsDir=  't/regression/commandLineScripts';
 opendir  my $regressDir, $commandLineScriptsDir   or
     die  "Could not open directory '$commandLineScriptsDir'.\n"  .  (-d '../t/regression'? "Try running in parent directory.\n" : '');
 
-    
+
 @testNum=  sort  grep {/^\d\d\d$/}  readdir $regressDir;
 
 @testNum   or   die  "no tests in directory '$regressDir'";
