@@ -27,8 +27,7 @@ use Data::Lock qw(dlock dunlock);
 use subs 'dump';  #Override CORE::dump
 
 $VERSION= '0.002_001';  eval $VERSION;
-use strict;
-use warnings;
+use v5.36;
 no warnings  'experimental::lexical_subs';
 use feature qw(lexical_subs say state);
 
@@ -137,7 +136,7 @@ sub fillHoles{
 
 #  push2( @f, @g, @val )
 #  Shortcut for  push @f, $val[0]; push @g, $val[1]
-sub push2(\@\@;@){
+sub push2 :prototype(\@\@;@) {
     @_ == 4   or   _diell(
         'push2 expected 4 arguments, but got '.@_=>
         'push2の引数は４個あるはずだが、'.@_.'個を受け取った。');
@@ -148,7 +147,7 @@ sub push2(\@\@;@){
 
 #  push3( @f, @g, @h, @val )
 #  Like push2, but with three arrays to copy into.
-sub push3(\@\@\@;@){
+sub push3 :prototype(\@\@\@;@) {
     @_ == 6   or   _diell(
         'push3 expected 6 arguments, but got '.@_=>
         'push3の引数は６個あるはずだが、'.@_.'個を受け取った。');
@@ -165,7 +164,7 @@ sub pushref{
 
 
 #  List List::MoreUtils::part, but returns indices
-sub partidx(&@){
+sub partidx :prototype(&@) {
     my $code=  shift;
     my @retVal;
     for  my $i(  0..$#_  ){
@@ -212,12 +211,12 @@ sub deq{
 }
 
 
-sub numP(_);  #Declared here, but defined later after defining %opt_.
+sub numP :prototype(_);  #Declared here, but defined later after defining %opt_.
 
 #doNum( SUB, val... ).
 #If all vals look numerical, run SUB(val...) and forward its return value,
 #otherwise return the missing value mark.
-sub doNum(&@){
+sub doNum :prototype(&@) {
     my $sub=  shift;
     ref $sub eq 'CODE'  or  _diell(  'doNum expected code reference (i.e. sub{...}) for first argument',
                                      'doNumの最初の引数はコード参照(つまりsub{...})でなければならない。');
@@ -228,7 +227,7 @@ sub doNum(&@){
 
     return &$sub( @_ )   for @_;   #To alias $_ to $_[0] in SUB.
 }
-sub donum(&@){  goto &doNum  }
+sub donum :prototype(&@) {  goto &doNum  }
 
 
 
@@ -262,7 +261,7 @@ sub bigger{
 #  lesser( STRING1, STRING2 )
 #  Return true iff NUM1 would be a preferable value to NUM2 when looking for small values.
 #  For special numbers the preference being  1. inf, 2. normal numbers, 3. nan, 4. -nan 5. -inf
-sub lesser($$){
+sub lesser :prototype($$) {
     defined $_[0]   and  $_[0]=~ /$numRE_/    or  return;
     defined $_[1]                             or  return 't';
 
@@ -315,7 +314,7 @@ sub beminmax{
 #SNset( %S, PATHNAME )
 #Construct hash set %S to contain lines of PATH mapped to serial numbers as its elements.
 #Values of elements are set to 1.. in their order in PATH, repeats overwriting.
-sub SNset(  \% $  ){
+sub SNset :prototype( \% $ ) {
     my $path=  $_[1];
 
     my @item;
@@ -542,7 +541,7 @@ my %script_;
 
       local $SIG{__DIE__ }=  local $SIG{__WARN__}=  \&_runtimeErrorHandler;
 
-      no strict 'vars';  no indirect;  no warnings qw(once redefine reserved);  use warnings FATAL => qw(printf uninitialized);
+      no strict 'vars';  no warnings qw(once redefine reserved);  use warnings FATAL => qw(printf uninitialized);
       my @retVal=  eval $script_{$scriptType_};
       $@   and   _diell("Error in $scriptType_ script: $@"=>"${scriptType_}スクリプトにエラー、$@");
       return  wantarray?  @retVal  :  $retVal[0];
@@ -679,7 +678,7 @@ sub _diell{
 
       #BEG──────────  sayDocLines internal subs  ──────────
 
-      my sub width($){   #Return display width of $_[0]
+      my sub width :prototype($) {   #Return display width of $_[0]
           my $w=()=  $_[0]=~ /($wRE)/g;
           return    $w  +  length $_[0];
       }
@@ -1319,16 +1318,17 @@ sub _warn{
 
 # ────────────────────  Numish Related Utilities  ────────────────────
 #Return true iff $_[0] is numish.  $_ used if argument omitted.
-sub numP(_){    return 't'   if  defined $_[0] && $_[0]=~ /$numRE_/;
-                return;
+sub numP :prototype(_) {
+    return 't'   if  defined $_[0] && $_[0]=~ /$numRE_/;
+    return;
 }
 
 
 #Return $_[0] if it looks like a number, otherwise return 0.  $_ used if argument omitted.
-sub num0(_){  numP $_[0] ? $_[0] : 0  }
+sub num0 :prototype(_) {  numP $_[0] ? $_[0] : 0  }
 
 #Return $_[0] if it looks like a number, otherwise return 1.  $_ used if argument omitted.
-sub num1(_){  numP $_[0] ? $_[0] : 1  }
+sub num1 :prototype(_) {  numP $_[0] ? $_[0] : 1  }
 
 #Return true if all elements of @_ look like numbers.
 sub allNum{   all  {numP $_}  @_   }
@@ -2130,7 +2130,7 @@ sub _storeNum2{
 
 #Return number of digits in $_[0] which are not simply place holders.
 #Always returns at least one.
-sub _numSigDigits(_){
+sub _numSigDigits :prototype(_) {
     dlock my $val=  shift;
 
     my $intPart;  my $frcPart=  '';
@@ -2810,7 +2810,7 @@ sub stats{
 #  Return log base 2 or 10 of arguments.  Let non-numeric arguments pass through unchanged.
 
 {
-    state sub _log2(_){
+    state sub _log2 :prototype(_) {
         return $_[0]    if  !numP $_[0];
 
         isneg $_[0]   and    _diell
@@ -2832,7 +2832,7 @@ sub stats{
     }
 
 
-    state sub _log10(_){
+    state sub _log10 :prototype(_) {
         return $_[0]    if  !numP $_[0];
 
         isneg $_[0]   and   _diell
@@ -2855,7 +2855,7 @@ sub stats{
 
 
 
-    sub log2(_){
+    sub log2 :prototype(_) {
         defined wantarray   or   _diell
             'log2 called in void context.'=>
             'log2がvoid文脈に呼び出された。';
@@ -2878,7 +2878,7 @@ sub stats{
     }
 
 
-    sub log10(_){
+    sub log10 :prototype(_) {
         defined wantarray   or   _diell
             'log10 called in void context.'=>
             'log10がvoid文脈に呼び出された。';
@@ -3046,7 +3046,7 @@ sub processInputFile_forSorting{
         }
         _incrNR;
     }
-    @FinPrev= (dittoMark x @H)   if defined dittoMark;
+    @FinPrev= (dittoMark) x @H   if defined dittoMark;
 
 
   START_PROCESSING_DATA_LINES_FOR_SORT:
