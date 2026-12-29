@@ -8,10 +8,9 @@
 #
 use v5.36;
 use Hash::Util qw(lock_hash lock_keys);
-use List::MoreUtils qw(any);
+use List::Util qw(any max);
 use Time::HiRes;
 
-sub max{   $_[0] > $_[1]?  $_[0]  :  $_[1]   }
 
 $ENV{LANG}= 'C';  #Some test output may contain locale dependent warnings.
 
@@ -136,7 +135,7 @@ for my $num(  $begTestNum..$endTestNum  ){
     chomp(   my @actualOutput= `./$command 2>&1`   );
 
     #Check if actual output matches expected output and if not tell user where the first difference is.
-    my $maxFin=  max $#expectedOutput, $#actualOutput;
+    my $maxFin=  List::Util::max( $#expectedOutput, $#actualOutput );
 
     for my $i(  0..$maxFin  ){
         die  'actual output has no line #',    1+$i, "\nCommand $num was expecting: '$expectedOutput[$i]'."
