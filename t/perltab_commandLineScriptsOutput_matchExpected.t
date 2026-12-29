@@ -1,13 +1,12 @@
 #!/usr/bin/perl -w
 #  Author: Paul Horton
 #  Copyright (C) 2011, Paul Horton, All rights reserved.
-#  Creation Date: 2011.1.8
-#  Last Modification: $Date: 2013/10/20 09:09:37 $
+#  Creation Date: 20110108
+#  Last Modification: 20261228
 #
 #  Regression tester for perltab.
 #
-use strict;
-use feature qw(say);
+use v5.36;
 use Hash::Util qw(lock_hash lock_keys);
 use List::MoreUtils qw(any);
 use Time::HiRes;
