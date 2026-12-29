@@ -26,11 +26,8 @@ use Unicode::Collate;
 use Data::Lock qw(dlock dunlock);
 use subs 'dump';  #Override CORE::dump
 
-$VERSION= '0.002_001';  eval $VERSION;
+$VERSION= '0.002_002';  eval $VERSION;
 use v5.36;
-no warnings  'experimental::lexical_subs';
-use feature qw(lexical_subs say state);
-
 
 
 
@@ -414,11 +411,11 @@ my @H;           #To hold head fields unless $opt_{noHeadP}.
 
 
 { state $NR=  state $NRT=  0;
-  sub NR (){  $NR  }
-  sub NRT(){  $NRT }
-  sub _incrNR(){   ++$NR   }
+  sub NR :prototype() {  $NR  }
+  sub NRT :prototype() {  $NRT }
+  sub _incrNR  {   ++$NR   }
   sub _incrNRs {   ++$NR;   ++$NRT  if $_[0]   }
-  sub _rezeroNRs(){  $NR= $NRT= 0  }
+  sub _rezeroNRs {  $NR= $NRT= 0  }
 }
 
 
@@ -1625,7 +1622,7 @@ If the input has no column label head line you may use the '-N|--no-head' option
 
           if(  $script_{'HEAD'.curPass}  ){
               my $scriptRetVal=  _runScript 'HEAD'.curPass;
-              _incrNRs $scriptRetVal;
+              _incrNRs( $scriptRetVal );
               if(   $scriptRetVal  &&  $curPassFinalP   ){
                   exit 0    if $opt_{grepQuietP};                               #PROGRAM EXIT POINT
                   if(  $opt_{grepP}  ){
