@@ -12,6 +12,7 @@
 #  Subroutines visible from user scripts should start with '_'
 #  UNLESS they are intended to be available to users, e.g. ih().
 #
+use v5.36;
 use utf8::all;
 use Carp;
 use Encode;
@@ -26,8 +27,7 @@ use Unicode::Collate;
 use Data::Lock qw(dlock dunlock);
 use subs 'dump';  #Override CORE::dump
 
-$VERSION= '0.002_002';  eval $VERSION;
-use v5.36;
+our $VERSION= '0.002_002';  eval $VERSION;
 
 
 
@@ -160,7 +160,7 @@ sub pushref{
 }
 
 
-#  List List::MoreUtils::part, but returns indices
+#  Like List::MoreUtils::part, but returns indices
 sub partidx :prototype(&@) {
     my $code=  shift;
     my @retVal;
@@ -186,7 +186,6 @@ sub nomt{  all {length} @_  }
 #Return non-empty strings in @_.
 #named for the construct:   say @x  if an @x;
 sub an{  grep {defined && length} @_  }
-
 
 
 
