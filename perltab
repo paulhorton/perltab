@@ -53,7 +53,8 @@ my %numRE_=  (
     );
 lock_hash %numRE_;
 
-my $numRE_;
+
+my $numRE_;#  To be set later according to command line options.
 
 
 #────────────────────   Some subs which do not depend on global vars  ────────────────────
@@ -795,7 +796,7 @@ sub _diell{
 
 
   #Parse documentation in DATA at bottom of this file, to fill in @doc, %kw_section.
-  state sub parseDoc(){
+  state sub parseDoc{
       my %kw_lineNum;  #Map keywords to their documentation starting line number.
       my %kw_openP;  #True for keyword specs which have been opened by not closed.
       my $xtermP=  $ENV{TERM} eq 'xterm';
@@ -900,7 +901,7 @@ sub _diell{
       `tput cols` >= 70
           or   die _lln('To use the help facility, please widen your terminal to at least 70 chars.',
                         'ヘルプ機能を使うのに端末の幅を70(つまり漢字35字分)以上にしてください。');
-      parseDoc;
+      parseDoc();
       my $qry=   shift  //  'help';
 
       if(   $qry=~ /^(all|man)$/   ){
@@ -1002,7 +1003,8 @@ END2             z2|end2=*
           $toOptName{$alias}=  $optName;
       }
   }#WHILE  ($optName, $spec)=  each %optSpec
-  dlock $bundleFlag;  dlock $bundleOpt;  lock_hash %default;  lock_hash %needVal_optS;  lock_hash %toOptName;  lock_hash %scriptOptS;
+  dlock $bundleFlag;  dlock $bundleOpt;
+  lock_hash %default;  lock_hash %needVal_optS;  lock_hash %toOptName;  lock_hash %scriptOptS;
 
 
   #  Set scripts and return information to prepend to @ARGV from contents of file with pathname passed as $_[0].
@@ -1062,7 +1064,7 @@ END2             z2|end2=*
           my $pathname=  shift @ARGV   or
               _dieUsage(  "option '${arg}' needs a following argument but none found."=>
                           "オプション'${arg}'の後に来るはずの引数が見つからない。"  );
-          unshift @ARGV, parseScriptFile $pathname                     ;next;}
+          unshift @ARGV, parseScriptFile $pathname                      ;next;}
 
       #Ditto and another flag bundled together
       if(   $arg=~  /^-D[des]/                                              ){
@@ -1227,11 +1229,11 @@ lock_hash %script_;
 
 
 #━━━━━━━━━━   Set up globals dependent on %opt_  ━━━━━━━━━━
-sub dittoMark(){#String used to mark ditto'ed values.
+sub dittoMark :prototype(){#String used to mark ditto'ed values.
     state $dittoMark=   $opt_{dittoMark}  //(  $opt_{defaultDittoMarkP}? '' : undef  );
 }
 
-sub missingMark(){
+sub missingMark :prototype(){
     state $missingMark=   $opt_{missingMark}  //  '';
 }
 
@@ -1558,7 +1560,7 @@ state sub printStanza_ifNotYetPrinted(){
 
 #━━━━━━━━━━  Core perltab subs  ━━━━━━━━━━
 { state $ih;
-  sub ih (){  $ih  }   #True iff current line is the head line.
+  sub ih :prototype(){  $ih  }   #True iff current line is the head line.
 
   #  Read rows and run row script on contents of $inputFile
   #  $inputFile may be a reference to STDIN.
@@ -4253,7 +4255,7 @@ The statistical functions: sum, mean, geomean, stdev, qtiles, xqtiles, stats; sh
 =wk ih|inhead|in head
 
 =kw SNset|serial
- sub SNset( \% $ )
+ sub SNset :prototype( \% $ )
  SNset %S, PATHNAME
  Make %S into a Serial Number set, by adding (LINE=>LINE_NUM) entries to %S, LINE_NUM starts at one.  LINE is the (chomped) LINE_NUMth line of the file.  Reads keys in from stdin if PATHNAME is '-' or 'stdin' (case insensitive).  Mnemonic, both senses of the word set (to assign, and a set of items) apply.
  %Sに(LINE=>LINE_NUM)を加え、入力ファイルの行と通し番号(Serial Number)の集合にする。LINE_NUMは１から数えられ、LINEは入力ファイルのLINE_NUM番目の(chompした)行。PATHNAMEが'-'か'stdin'(や'STDIN')の場合、集合の要素は標準入力から読み込まれる。覚え方、ここでsetは英単語としての両方の意味(代入と集合)が当てはまる。
